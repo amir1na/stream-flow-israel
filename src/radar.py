@@ -97,3 +97,14 @@ def basin_stats(acc, lab, nb):
         out.append(dict(n=int(v.size), mean=float(v.mean()) if v.size else None, max=float(v.max()) if v.size else None,
                         p90=float(np.percentile(v,90)) if v.size else None))
     return out
+
+HEAT_STOPS = [(1,(1,101,239)),(3,(0,195,201)),(5,(0,176,44)),(10,(254,253,25)),(20,(255,125,1)),(35,(225,10,18)),(60,(208,0,120))]
+
+def heat_png(acc, path):
+    """Colorize accumulated mm (transparent below 1 mm) and save as PNG in radar pixel grid."""
+    from PIL import Image
+    lv = np.log(np.clip(acc, 1, 60)); sv = np.log([s[0] for s in HEAT_STOPS]); cols = np.array([s[1] for s in HEAT_STOPS], float)
+    img = np.zeros((SIZE, SIZE, 4), np.uint8)
+    for k in range(3): img[..., k] = np.interp(lv, sv, cols[:, k]).astype(np.uint8)
+    img[..., 3] = np.where(acc >= 1, 120 + np.interp(lv, sv, np.linspace(0, 110, len(HEAT_STOPS))), 0).astype(np.uint8)
+    Image.fromarray(img).save(path, optimize=True)
