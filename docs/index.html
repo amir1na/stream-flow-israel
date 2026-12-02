@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>זרימה בנחלים</title>
+<link rel="stylesheet" href="vendor/leaflet.css">
+<style>
+  :root{--bg:#fff;--fg:#1b1b1b;--muted:#666;--panel:rgba(255,255,255,.94);--g:#2e9d4f;--y:#f2c230;--r:#d7372f}
+  @media (prefers-color-scheme:dark){:root{--bg:#121212;--fg:#eee;--muted:#aaa;--panel:rgba(28,28,28,.94)}}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:15px/1.4 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+  #map{position:absolute;inset:0}
+  .bar{position:absolute;z-index:1000;top:10px;right:10px;left:10px;background:var(--panel);border-radius:10px;padding:8px 12px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .bar h1{font-size:16px;margin:0 0 4px}
+  .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .seg button{border:1px solid #888;background:transparent;color:var(--fg);padding:4px 10px;border-radius:6px;font:inherit}
+  .seg button.on{background:#1f6feb;color:#fff;border-color:#1f6feb}
+  .muted{color:var(--muted);font-size:12px}
+  .legend{position:absolute;z-index:1000;bottom:18px;right:10px;background:var(--panel);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
+  .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px;vertical-align:-1px}
+  .leaflet-popup-content{direction:rtl;text-align:right}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<div class="bar">
+  <h1>גשם באגני ניקוז (מכ״ם השירות המטאורולוגי)</h1>
+  <div class="row"><span class="seg" id="seg"><button data-h="6">6 שע׳</button><button data-h="24" class="on">24 שע׳</button><button data-h="72">72 שע׳</button></span>
+  <span class="muted" id="upd">טוען…</span></div>
+</div>
+<div class="legend" id="leg"></div>
+<script src="vendor/leaflet.js"></script>
+<script>
+// Provisional thresholds (mm, basin mean) – not yet calibrated against stations/flow records.
+const TH={6:[3,10],24:[5,15],72:[10,30]};
+const C=['var(--g)','var(--y)','var(--r)'], HEX=['#2e9d4f','#f2c230','#d7372f'];
+let H=24, data=null, layer=null;
+const map=L.map('map',{zoomControl:false}).setView([31.2,35.0],7);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:13,attribution:'© OpenStreetMap · IMS'}).addTo(map);
+function cls(v){const t=TH[H]; if(v==null) return -1; return v>=t[1]?2:v>=t[0]?1:0}
+function style(f){const b=data.basins[f.properties.i]; const c=cls(b['mean'+H]);
+  return {color:'#333',weight:.6,fillColor:c<0?'#999':HEX[c],fillOpacity:c<0?.1:(c==0?.25:.6)}}
+function legend(){const t=TH[H];document.getElementById('leg').innerHTML=
+  `<div><span class="sw" style="background:${HEX[2]}"></span>≥ ${t[1]} מ״מ – זרימה סבירה</div>`+
+  `<div><span class="sw" style="background:${HEX[1]}"></span>${t[0]}–${t[1]} מ״מ – אפשרית</div>`+
+  `<div><span class="sw" style="background:${HEX[0]}"></span>&lt; ${t[0]} מ״מ – לא צפויה</div>`+
+  `<div class="muted">ממוצע אגן, ${H} שע׳ אחרונות. ספים זמניים, טרם כויל.</div>`}
+function draw(){ if(layer) layer.setStyle(style); legend();
+  const w=data.windows[H]; document.getElementById('upd').textContent=
+   `עודכן ${data.updated_local} · ${w.frames_ok}/${w.frames_expected} תמונות מכ״ם`}
+document.getElementById('seg').onclick=e=>{const h=e.target.dataset.h; if(!h) return; H=+h;
+  for(const b of document.querySelectorAll('#seg button')) b.classList.toggle('on',b.dataset.h==h); draw()};
+Promise.all([fetch('basins.json').then(r=>r.json()),fetch('data/latest.json',{cache:'no-store'}).then(r=>r.json())]).then(([g,d])=>{
+  data=d;
+  layer=L.geoJSON(g,{style,onEachFeature:(f,l)=>l.on('click',()=>{const b=data.basins[f.properties.i];
+    l.bindPopup(`<b>${f.properties.he}</b><br>6 שע׳: ${b.mean6} מ״מ (מקס׳ ${b.max6})<br>24 שע׳: ${b.mean24} מ״מ (מקס׳ ${b.max24})<br>72 שע׳: ${b.mean72} מ״מ (מקס׳ ${b.max72})`).openPopup()})}).addTo(map);
+  draw();
+}).catch(e=>{document.getElementById('upd').textContent='שגיאה בטעינת נתונים'});
+</script>
+</body>
+</html>
