@@ -24,8 +24,8 @@ jobs:
       - uses: actions/cache@v4
         with:
           path: .cache/radar
-          key: radar-${{ github.run_id }}
-          restore-keys: radar-
+          key: radar2-${{ github.run_id }}
+          restore-keys: radar2-
       - run: python src/update.py
       - uses: actions/upload-pages-artifact@v3
         with:

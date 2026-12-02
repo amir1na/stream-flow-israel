@@ -39,11 +39,19 @@ def decode(png_bytes):
     out[m] = _RV[d.argmin(1)][inv]
     return out
 
+def _now_local():
+    from zoneinfo import ZoneInfo
+    return datetime.now(ZoneInfo("Asia/Jerusalem")).replace(tzinfo=None)
+
 def fetch(t, cache_dir):
     """t: naive datetime in Israel local time, minute multiple of 5. Returns bytes or None."""
     s = t.strftime("%Y%m%d%H%M"); p = os.path.join(cache_dir, s+".png")
+    # A missing (404) frame is cached as an empty file only once it is old enough
+    # that IMS will not publish it later; recent 404s are retried on every run.
+    recent = t > _now_local() - timedelta(hours=3)
     if os.path.exists(p):
-        b = open(p,"rb").read(); return b or None
+        b = open(p,"rb").read()
+        if b or not recent: return b or None
     for attempt in range(3):
         try:
             with urllib.request.urlopen(URL.format(t=s), timeout=30) as r: b = r.read()
@@ -53,7 +61,8 @@ def fetch(t, cache_dir):
             time.sleep(2)
         except Exception: time.sleep(2)
     else: return None
-    os.makedirs(cache_dir, exist_ok=True); open(p,"wb").write(b)
+    if b or not recent:
+        os.makedirs(cache_dir, exist_ok=True); open(p,"wb").write(b)
     return b or None
 
 def accumulate(start, end, cache_dir, workers=16):
