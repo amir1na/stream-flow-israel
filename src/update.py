@@ -16,6 +16,12 @@ def main(end=None):
     if end is None:
         now = datetime.now(tz).replace(tzinfo=None)
         end = now.replace(second=0, microsecond=0) - timedelta(minutes=now.minute % 5)
+    # Empty cache files mark frames IMS returned 404 for; drop them so each run asks again.
+    if os.path.isdir(CACHE):
+        for f in os.listdir(CACHE):
+            fp = os.path.join(CACHE, f)
+            if os.path.getsize(fp) == 0: os.remove(fp)
+    radar.set_time_budget(int(os.environ.get("FETCH_BUDGET_S", "480")))
     g = json.load(open(os.path.join(HERE, "basins.geojson")))
     lab = radar.basin_labels(g)
     nb = len(g["features"])

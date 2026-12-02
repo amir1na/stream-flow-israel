@@ -15,6 +15,7 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -25,7 +26,9 @@ jobs:
         with:
           path: .cache/radar
           key: radar2-${{ github.run_id }}
-          restore-keys: radar2-
+          restore-keys: |
+            radar2-
+            radar-
       - run: python src/update.py
       - uses: actions/upload-pages-artifact@v3
         with:

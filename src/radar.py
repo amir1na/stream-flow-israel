@@ -39,6 +39,13 @@ def decode(png_bytes):
     out[m] = _RV[d.argmin(1)][inv]
     return out
 
+_DEADLINE = float("inf")
+
+def set_time_budget(seconds):
+    """Stop downloading new frames after this many seconds (cached frames still count)."""
+    global _DEADLINE
+    _DEADLINE = time.monotonic() + seconds
+
 def _now_local():
     from zoneinfo import ZoneInfo
     return datetime.now(ZoneInfo("Asia/Jerusalem")).replace(tzinfo=None)
@@ -52,9 +59,10 @@ def fetch(t, cache_dir):
     if os.path.exists(p):
         b = open(p,"rb").read()
         if b or not recent: return b or None
-    for attempt in range(3):
+    if time.monotonic() > _DEADLINE: return None   # out of time budget for this run
+    for attempt in range(2):
         try:
-            with urllib.request.urlopen(URL.format(t=s), timeout=30) as r: b = r.read()
+            with urllib.request.urlopen(URL.format(t=s), timeout=15) as r: b = r.read()
             break
         except urllib.error.HTTPError as e:
             if e.code == 404: b = b""; break
@@ -65,7 +73,7 @@ def fetch(t, cache_dir):
         os.makedirs(cache_dir, exist_ok=True); open(p,"wb").write(b)
     return b or None
 
-def accumulate(start, end, cache_dir, workers=16):
+def accumulate(start, end, cache_dir, workers=6):
     """Sum rain (mm) over [start,end) local time. Returns (mm array, n_frames_ok, n_frames_expected)."""
     from concurrent.futures import ThreadPoolExecutor
     ts, t = [], start
