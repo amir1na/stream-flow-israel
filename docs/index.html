@@ -19,6 +19,7 @@
   .legend{position:absolute;z-index:1000;bottom:18px;right:10px;background:var(--panel);border-radius:10px;padding:8px 10px;font-size:13px;box-shadow:0 1px 6px rgba(0,0,0,.25)}
   .sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-left:6px;vertical-align:-1px}
   .leaflet-popup-content{direction:rtl;text-align:right}
+  .leaflet-top.leaflet-left{top:110px}
 </style>
 </head>
 <body>
@@ -37,6 +38,7 @@ const C=['var(--g)','var(--y)','var(--r)'], HEX=['#2e9d4f','#f2c230','#d7372f'];
 let H=24, data=null, layer=null;
 const map=L.map('map',{zoomControl:false}).setView([31.2,35.0],7);
 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:13,attribution:'© OpenStreetMap · IMS'}).addTo(map);
+function sStyle(){const z=map.getZoom();return {color:'#1565c0',weight:z<=7?0.8:z<=9?1.5:2.5,opacity:z<=7?.55:.85}}
 function cls(v){const t=TH[H]; if(v==null) return -1; return v>=t[1]?2:v>=t[0]?1:0}
 function style(f){const b=data.basins[f.properties.i]; const c=cls(b['mean'+H]);
   return {color:'#333',weight:.6,fillColor:c<0?'#999':HEX[c],fillOpacity:c<0?.1:(c==0?.25:.6)}}
@@ -50,10 +52,15 @@ function draw(){ if(layer) layer.setStyle(style); legend();
    `עודכן ${data.updated_local} · ${w.frames_ok}/${w.frames_expected} תמונות מכ״ם`}
 document.getElementById('seg').onclick=e=>{const h=e.target.dataset.h; if(!h) return; H=+h;
   for(const b of document.querySelectorAll('#seg button')) b.classList.toggle('on',b.dataset.h==h); draw()};
-Promise.all([fetch('basins.json').then(r=>r.json()),fetch('data/latest.json',{cache:'no-store'}).then(r=>r.json())]).then(([g,d])=>{
+Promise.all([fetch('basins.json').then(r=>r.json()),fetch('data/latest.json',{cache:'no-store'}).then(r=>r.json()),fetch('streams.json').then(r=>r.json())]).then(([g,d,st])=>{
   data=d;
   layer=L.geoJSON(g,{style,onEachFeature:(f,l)=>l.on('click',()=>{const b=data.basins[f.properties.i];
     l.bindPopup(`<b>${f.properties.he}</b><br>6 שע׳: ${b.mean6} מ״מ (מקס׳ ${b.max6})<br>24 שע׳: ${b.mean24} מ״מ (מקס׳ ${b.max24})<br>72 שע׳: ${b.mean72} מ״מ (מקס׳ ${b.max72})`).openPopup()})}).addTo(map);
+  map.createPane('streams'); map.getPane('streams').style.zIndex=450;
+  const streams=L.geoJSON(st,{pane:'streams',style:()=>sStyle(),
+    onEachFeature:(f,l)=>l.bindPopup(`<b>נחל ${f.properties.n}</b><br>מתנקז אל: ${f.properties.to}<br>אגן: ${f.properties.c}`)}).addTo(map);
+  map.on('zoomend',()=>streams.setStyle(sStyle()));
+  L.control.layers(null,{'אגנים':layer,'נחלים':streams},{position:'topleft',collapsed:true}).addTo(map);
   draw();
 }).catch(e=>{document.getElementById('upd').textContent='שגיאה בטעינת נתונים'});
 </script>
