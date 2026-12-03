@@ -37,7 +37,7 @@
 const TH={d:{1:[3,8],6:[4,10],24:[5,12],72:[6,15]},s:{1:[4,10],6:[5,12],24:[7,18],72:[10,25]},m:{1:[6,15],6:[10,25],24:[15,35],72:[25,50]}};
 const ZN={d:'מדבר',s:'צחיח למחצה',m:'ים-תיכוני'};
 // Mediterranean basins: thresholds x2 while season rain < 100 mm, easing to x1 at 230 mm.
-function wet(b){if(b.zone!='m'||b.season==null) return 1; const S=b.season; return S>=230?1:S<=100?2:2-(S-100)/130}
+function wet(b){return 1; if(b.zone!='m'||b.season==null) return 1; const S=b.season; return S>=230?1:S<=100?2:2-(S-100)/130}
 function th(b){const f=wet(b); return TH[b.zone||'m'][H].map(x=>Math.round(x*f))}
 const C=['var(--g)','var(--y)','var(--r)'], HEX=['#2e9d4f','#f2c230','#d7372f'];
 let H=24, data=null, layer=null, heat=null;
@@ -52,7 +52,7 @@ function legend(){const T=z=>TH[z][H].join('/');document.getElementById('leg').i
   `<div><span class="sw" style="background:${HEX[2]}"></span>זרימה סבירה</div>`+
   `<div><span class="sw" style="background:${HEX[1]}"></span>זרימה אפשרית</div>`+
   `<div><span class="sw" style="background:${HEX[0]}"></span>זרימה לא צפויה</div>`+
-  `<div class="muted">ממוצע אגן, ${H===1?'שעה אחרונה':H+' שע׳ אחרונות'}. ספים (צהוב/אדום, מ״מ): מדבר ${T('d')} · צחיח למחצה ${T('s')} · ים-תיכוני ${T('m')} (מוכפל עד פי 2 כשהעונה עדיין יבשה). לחצו על אגן לפרטים.</div>`+
+  `<div class="muted">ממוצע אגן, ${H===1?'שעה אחרונה':H+' שע׳ אחרונות'}. ספים (צהוב/אדום, מ״מ): מדבר ${T('d')} · צחיח למחצה ${T('s')} · ים-תיכוני ${T('m')}. לחצו על אגן לפרטים.</div>`+
   (heat&&map.hasLayer(heat)?`<div style="margin-top:6px">גשם מצטבר, מ״מ:</div><div style="display:flex;direction:ltr;font-size:11px;gap:0">${[[1,'#0165ef'],[3,'#00c3c9'],[5,'#00b02c'],[10,'#fefd19'],[20,'#ff7d01'],[35,'#e10a12'],[60,'#d00078']].map(([v,c])=>`<span style="flex:1;text-align:center;border-top:8px solid ${c};padding:0 3px">${v}</span>`).join('')}</div>`:'')}
 function draw(){ if(layer) layer.setStyle(style); legend(); if(heat) heat.setUrl(`data/heat${H}.png?t=${data.updated_local}`);
   const w=data.windows[H]; document.getElementById('upd').textContent=
