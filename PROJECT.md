@@ -51,9 +51,11 @@ Yellow/red thresholds, corrected basin mean rain in mm:
 
 | Zone | 1 h | 6 h | 24 h | 72 h |
 |---|---|---|---|---|
-| Desert | 3/8 | 4/10 | 5/12 | 6/15 |
-| Semi-arid | 4/10 | 5/12 | 7/18 | 10/25 |
-| Mediterranean | 6/15 | 10/25 | 15/35 | 25/50 |
+| Desert | 1/3 | 2/5 | 2/6 | 3/8 |
+| Semi-arid | 1.5/4 | 3/8 | 4/10 | 6/15 |
+| Mediterranean | 3/8 | 5/12 | 10/25 | 15/35 |
+
+Calibrated 3 Dec 2026 against Amir's list of streams that flowed on 2 Dec 2026 (corrected peak basin means): Sorek upper 31 mm/24h; Prat 15, Og 13, Kidron 9, Qumran 6; Ashalim 21, Admon 20, Tze'elim 8, upper Besor 8.5, lower Zin/North Arava 7; upper Zin and Ashosh flowed at only 2.7 mm basin mean (large desert basins dilute local cells). Thresholds set so every listed stream is at least yellow. One storm, flow-only list (no false-alarm check), almost no Mediterranean data: refine with more events.
 
 Season wetness (REMOVED 3 Dec 2026 at Amir's request; code kept, `wet()` returns 1; season total still computed and shown in popups): season rain since 1 October per basin, from the corrected radar. Thresholds ×2 below 100 mm, easing linearly to ×1 at 230 mm. The total was back-calculated for 1 Oct to 2 Dec 2026 (`src/season_seed.json`) and is then kept as a running daily total in the Actions radar cache (`.cache/radar/season.json`); if that cache is lost, the job falls back to the seed and catches up 3 days per run. Set in `docs/index.html` (`TH`, `wet()`).
 
