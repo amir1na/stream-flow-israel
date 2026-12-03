@@ -1,7 +1,7 @@
 """Fetch IMS Envista station metadata and rain (10-minute) for a date range.
 
 Usage: python src/stations.py FROM TO OUTDIR   (dates YYYY-MM-DD, local, inclusive)
-Needs env IMS_TOKEN. Writes OUTDIR/stations.json and OUTDIR/rain.csv
+Auth: env IMS_TOKEN, or a proxy-injected Authorization header. Writes OUTDIR/stations.json and OUTDIR/rain.csv
 (station_id, datetime, rain_mm, valid).
 """
 import csv, json, os, sys, time, urllib.request, urllib.error
@@ -10,7 +10,10 @@ from concurrent.futures import ThreadPoolExecutor
 BASE = "https://api.ims.gov.il/v1/envista"
 
 def get(path):
-    req = urllib.request.Request(BASE + path, headers={"Authorization": "ApiToken " + os.environ["IMS_TOKEN"].strip()})
+    tok = os.environ.get("IMS_TOKEN", "").strip()
+    # Without IMS_TOKEN, the request goes out unauthenticated and the Claude
+    # environment's network secret for api.ims.gov.il adds the header.
+    req = urllib.request.Request(BASE + path, headers={"Authorization": "ApiToken " + tok} if tok else {})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
@@ -27,8 +30,6 @@ def get(path):
 
 def main(d_from, d_to, out):
     os.makedirs(out, exist_ok=True)
-    if not os.environ.get("IMS_TOKEN"): sys.exit("IMS_TOKEN is empty")
-    print("token length", len(os.environ["IMS_TOKEN"].strip()))
     st = get("/stations") or []
     json.dump(st, open(os.path.join(out, "stations.json"), "w"), ensure_ascii=False)
     jobs = []
