@@ -17,7 +17,3 @@ jobs:
       - run: python src/stations.py "${{ inputs.from }}" "${{ inputs.to }}" out
         env:
           IMS_TOKEN: ${{ secrets.IMS_TOKEN }}
-      - uses: actions/upload-artifact@v4
-        with:
-          name: stations-${{ inputs.from }}-${{ inputs.to }}
-          path: out
