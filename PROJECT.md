@@ -47,6 +47,7 @@ Basin mean rain, mm:
 
 | Window | Green (not expected) | Yellow (possible) | Red (likely) |
 |---|---|---|---|
+| 1 h | < 2 | 2–6 | ≥ 6 |
 | 6 h | < 3 | 3–10 | ≥ 10 |
 | 24 h | < 5 | 5–15 | ≥ 15 |
 | 72 h | < 10 | 10–30 | ≥ 30 |
