@@ -9,6 +9,7 @@ Estimate, for personal use, which streams in Israel may flow during rain events,
 ## Key decisions and why
 
 - **Data source: IMS rain radar.** Rain gauges are sparse in the south, so radar gives the only full spatial coverage. Radar underestimates there (4 May 2025: radar ~1 mm at Samar vs a 24 mm gauge reading; Dimona ~15 vs 30–40 mm), so correcting it against stations is planned and essential before trusting thresholds.
+- **Radar correction by distance from the radar only (decided 3 Dec 2026).** A check of 13 rain days (Dec 2024 to Dec 2026, 83 IMS gauges, daily totals) found the radar reads well below the gauges. Most of the error is fixed per location (52% of the variance, versus 8% storm-to-storm), and it grows with distance from the radar at Beit Dagan, including in the Upper Galilee and the deep south. Amir chose a distance-only correction: ×2.0 up to 105 km, growing by exp(0.032 per km) beyond that, capped at ×8 (reached at about 150 km). No intensity term: the apparent intensity dependence was mostly regression to the mean. Distance-only explains about half as much of the error as a per-location correction would (r² 0.29 vs 0.54). Code: `correction_factor()` in `src/radar.py`, applied in `src/update.py` to every accumulation before the basin means and rain layer.
 - **Analysis A: per-basin rain vs thresholds.** Rain is summed over IMS drainage basins (139 basins) for the last 6, 24 and 72 hours and compared to green/yellow/red thresholds.
 - **Display 1: basin map on the phone.** Basins colored by flow likelihood.
 - **Basins colored by the mean, not the max.** Coloring a whole basin by its wettest point was rejected: a local downpour shouldn't color an entire basin. The mean represents the basin as a whole.
@@ -50,7 +51,7 @@ Basin mean rain, mm:
 | 24 h | < 5 | 5–15 | ≥ 15 |
 | 72 h | < 10 | 10–30 | ≥ 30 |
 
-These are guesses chosen for a usable first version. They are set in `docs/index.html` (constant `TH`) and should be replaced after the station comparison.
+These are guesses chosen for a usable first version, set before the radar correction (values are now about 2× higher, up to 8× in the far north and south). They are set in `docs/index.html` (constant `TH`) and should be replaced after the station comparison.
 
 Rain-layer color scale (mm): 1, 3, 5, 10, 20, 35, 60; areas below 1 mm are transparent.
 
@@ -77,6 +78,5 @@ docs/data/                     generated on each run, not in git
 ## Open items
 
 - **Station data:** the IMS station API (`api.ims.gov.il`) is still blocked in the Claude cloud environment STREAM. It needs to be added under Allowed domains, and the IMS API token stored there as a secret (`IMS_TOKEN`), never pasted in chat.
-- **Radar vs station comparison:** using past rain events, compare radar totals with gauge readings, especially in the south, to derive correction factors.
 - **Calibrated thresholds:** replace the provisional thresholds per basin or region using the corrected rain and known flow events.
 - **GitHub schedule:** the cron in `update.yml` never fired. It's harmless to leave; if it ever starts working, updates would just run twice.

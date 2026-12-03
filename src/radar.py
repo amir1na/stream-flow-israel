@@ -93,6 +93,20 @@ def pixel_lonlat():
     lat = np.degrees(2*np.arctan(np.exp(y))-np.pi/2)
     return lon, lat
 
+# Radar-vs-gauge correction by distance from the radar (Beit Dagan), fitted on
+# 13 rain days Dec 2024-Dec 2026 (83 IMS gauges, daily totals): x2.0 up to 105 km,
+# then growing x exp(0.032 per km), capped at x8.
+RADAR_SITE = (32.0, 34.82)
+CORR_BASE, CORR_D0, CORR_K, CORR_CAP = 2.0, 105.0, 0.032, 8.0
+
+def correction_factor():
+    """(940,940) multiplier applied to radar accumulations."""
+    lon, lat = pixel_lonlat()
+    dy = (lat[:, None] - RADAR_SITE[0]) * 111.0
+    dx = (lon[None, :] - RADAR_SITE[1]) * 111.0 * np.cos(np.radians(RADAR_SITE[0]))
+    d = np.hypot(dx, dy)
+    return np.minimum(CORR_BASE * np.exp(CORR_K * np.maximum(0, d - CORR_D0)), CORR_CAP).astype(np.float32)
+
 def basin_labels(geojson):
     """Label raster: index into features, -1 outside. Uses pixel centers."""
     import shapely.geometry as sg, shapely

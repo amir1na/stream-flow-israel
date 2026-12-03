@@ -27,8 +27,11 @@ def main(end=None):
     nb = len(g["features"])
     res = {"updated_local": end.strftime("%Y-%m-%d %H:%M"), "windows": {}, "basins": [{} for _ in range(nb)]}
     os.makedirs(OUT, exist_ok=True)
+    corr = radar.correction_factor()
+    res["corrected"] = True
     for h in WINDOWS:
         acc, ok, n = radar.accumulate(end - timedelta(hours=h), end, CACHE)
+        acc = acc * corr
         radar.heat_png(acc, os.path.join(OUT, f"heat{h}.png"))
         res["windows"][str(h)] = {"frames_ok": ok, "frames_expected": n}
         for i, s in enumerate(radar.basin_stats(acc, lab, nb)):
