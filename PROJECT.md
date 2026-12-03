@@ -55,7 +55,7 @@ Yellow/red thresholds, corrected basin mean rain in mm:
 | Semi-arid | 4/10 | 5/12 | 7/18 | 10/25 |
 | Mediterranean | 6/15 | 10/25 | 15/35 | 25/50 |
 
-Season wetness (Mediterranean only): season rain since 1 October per basin, from the corrected radar. Thresholds ×2 below 100 mm, easing linearly to ×1 at 230 mm. The total was back-calculated for 1 Oct to 2 Dec 2026 (`src/season_seed.json`) and is then kept as a running daily total in the Actions radar cache (`.cache/radar/season.json`); if that cache is lost, the job falls back to the seed and catches up 3 days per run. Set in `docs/index.html` (`TH`, `wet()`).
+Season wetness (REMOVED 3 Dec 2026 at Amir's request; code kept, `wet()` returns 1; season total still computed and shown in popups): season rain since 1 October per basin, from the corrected radar. Thresholds ×2 below 100 mm, easing linearly to ×1 at 230 mm. The total was back-calculated for 1 Oct to 2 Dec 2026 (`src/season_seed.json`) and is then kept as a running daily total in the Actions radar cache (`.cache/radar/season.json`); if that cache is lost, the job falls back to the seed and catches up 3 days per run. Set in `docs/index.html` (`TH`, `wet()`).
 
 Rain-layer color scale (mm): 1, 3, 5, 10, 20, 35, 60; areas below 1 mm are transparent.
 
