@@ -41,18 +41,21 @@ A run takes about 2 minutes.
 
 Check: rerunning 4 May 2025 reproduced the earlier research result (Kedem basin mean 12.2 mm, David 11.4 mm over 24 h).
 
-## Thresholds (provisional, not calibrated)
+## Thresholds (literature-based starting values, decided 3 Dec 2026)
 
-Basin mean rain, mm:
+Basis (literature review, 3 Dec 2026): in the desert, rocky slopes run off from a few mm and flow is intensity-driven (Yair; Negev studies); in the semi-arid northern Negev about 7 mm per event; in Mediterranean basins, rain depth plus season wetness control flow, with about 230 mm of season rain before streams start (Dalia/Taninim). Land cover (forest, urban) has no usable numbers and is not used.
 
-| Window | Green (not expected) | Yellow (possible) | Red (likely) |
-|---|---|---|---|
-| 1 h | < 2 | 2–6 | ≥ 6 |
-| 6 h | < 3 | 3–10 | ≥ 10 |
-| 24 h | < 5 | 5–15 | ≥ 15 |
-| 72 h | < 10 | 10–30 | ≥ 30 |
+Each basin has a climate zone (`src/zones.json`), from the mean seasonal rain of 83 IMS gauges over 2024-25 and 2025-26, spread to basins by distance weighting: desert < 200 mm/yr (57 basins), semi-arid 200–350 (30), Mediterranean > 350 (52). Those two seasons were somewhat below normal (2024-25 was dry), so borderline basins may lean drier.
 
-These are guesses chosen for a usable first version, set before the radar correction (values are now about 2× higher, up to 8× in the far north and south). They are set in `docs/index.html` (constant `TH`) and should be replaced after the station comparison.
+Yellow/red thresholds, corrected basin mean rain in mm:
+
+| Zone | 1 h | 6 h | 24 h | 72 h |
+|---|---|---|---|---|
+| Desert | 3/8 | 4/10 | 5/12 | 6/15 |
+| Semi-arid | 4/10 | 5/12 | 7/18 | 10/25 |
+| Mediterranean | 6/15 | 10/25 | 15/35 | 25/50 |
+
+Season wetness (Mediterranean only): season rain since 1 October per basin, from the corrected radar. Thresholds ×2 below 100 mm, easing linearly to ×1 at 230 mm. The total was back-calculated for 1 Oct to 2 Dec 2026 (`src/season_seed.json`) and is then kept as a running daily total in the Actions radar cache (`.cache/radar/season.json`); if that cache is lost, the job falls back to the seed and catches up 3 days per run. Set in `docs/index.html` (`TH`, `wet()`).
 
 Rain-layer color scale (mm): 1, 3, 5, 10, 20, 35, 60; areas below 1 mm are transparent.
 
