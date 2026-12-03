@@ -10,21 +10,25 @@ from concurrent.futures import ThreadPoolExecutor
 BASE = "https://api.ims.gov.il/v1/envista"
 
 def get(path):
-    req = urllib.request.Request(BASE + path, headers={"Authorization": "ApiToken " + os.environ["IMS_TOKEN"]})
+    req = urllib.request.Request(BASE + path, headers={"Authorization": "ApiToken " + os.environ["IMS_TOKEN"].strip()})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(req, timeout=60) as r:
                 body = r.read()
                 return json.loads(body) if body else None
         except urllib.error.HTTPError as e:
+            print(f"HTTP {e.code} on {path}", file=sys.stderr)
             if e.code in (204, 404): return None
             time.sleep(3)
-        except Exception:
+        except Exception as e:
+            print(f"{type(e).__name__} on {path}: {e}", file=sys.stderr)
             time.sleep(3)
     return None
 
 def main(d_from, d_to, out):
     os.makedirs(out, exist_ok=True)
+    if not os.environ.get("IMS_TOKEN"): sys.exit("IMS_TOKEN is empty")
+    print("token length", len(os.environ["IMS_TOKEN"].strip()))
     st = get("/stations") or []
     json.dump(st, open(os.path.join(out, "stations.json"), "w"), ensure_ascii=False)
     jobs = []
