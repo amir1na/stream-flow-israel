@@ -25,7 +25,7 @@
 <div id="map"></div>
 <div class="bar">
   <h1>גשם באגני ניקוז (מכ״ם השירות המטאורולוגי)</h1>
-  <div class="row"><span class="seg" id="seg"><button data-h="6">6 שע׳</button><button data-h="24" class="on">24 שע׳</button><button data-h="72">72 שע׳</button></span>
+  <div class="row"><span class="seg" id="seg"><button data-h="1">שעה</button><button data-h="6">6 שע׳</button><button data-h="24" class="on">24 שע׳</button><button data-h="72">72 שע׳</button></span>
   <span class="seg" id="lyr"><button data-l="heat">גשם מצטבר</button><button data-l="streams">נחלים</button></span>
   <span class="muted" id="upd">טוען…</span></div>
 </div>
@@ -33,7 +33,7 @@
 <script src="vendor/leaflet.js"></script>
 <script>
 // Provisional thresholds (mm, basin mean) – not yet calibrated against stations/flow records.
-const TH={6:[3,10],24:[5,15],72:[10,30]};
+const TH={1:[2,6],6:[3,10],24:[5,15],72:[10,30]};
 const C=['var(--g)','var(--y)','var(--r)'], HEX=['#2e9d4f','#f2c230','#d7372f'];
 let H=24, data=null, layer=null, heat=null;
 const RB=[[29.4468656950938161,31.7662931774178858],[34.5318966003582659,37.864813247553009]];
@@ -57,7 +57,7 @@ document.getElementById('seg').onclick=e=>{const h=e.target.dataset.h; if(!h) re
 Promise.all([fetch('basins.json').then(r=>r.json()),fetch('data/latest.json',{cache:'no-store'}).then(r=>r.json()),fetch('streams.json').then(r=>r.json())]).then(([g,d,st])=>{
   data=d;
   layer=L.geoJSON(g,{style,onEachFeature:(f,l)=>l.on('click',()=>{const b=data.basins[f.properties.i];
-    l.bindPopup(`<b>${f.properties.he}</b><br>6 שע׳: ${b.mean6} מ״מ (מקס׳ ${b.max6})<br>24 שע׳: ${b.mean24} מ״מ (מקס׳ ${b.max24})<br>72 שע׳: ${b.mean72} מ״מ (מקס׳ ${b.max72})`).openPopup()})}).addTo(map);
+    l.bindPopup(`<b>${f.properties.he}</b><br>שעה: ${b.mean1} מ״מ (מקס׳ ${b.max1})<br>6 שע׳: ${b.mean6} מ״מ (מקס׳ ${b.max6})<br>24 שע׳: ${b.mean24} מ״מ (מקס׳ ${b.max24})<br>72 שע׳: ${b.mean72} מ״מ (מקס׳ ${b.max72})`).openPopup()})}).addTo(map);
   map.createPane('streams'); map.getPane('streams').style.zIndex=450;
   const streams=L.geoJSON(st,{pane:'streams',style:()=>sStyle(),
     onEachFeature:(f,l)=>l.bindPopup(`<b>נחל ${f.properties.n}</b><br>מתנקז אל: ${f.properties.to}<br>אגן: ${f.properties.c}`)}).addTo(map);

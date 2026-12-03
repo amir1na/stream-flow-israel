@@ -9,7 +9,7 @@ import radar
 HERE = os.path.dirname(__file__)
 OUT = os.path.join(HERE, "..", "docs", "data")
 CACHE = os.environ.get("RADAR_CACHE", os.path.join(HERE, "..", ".cache", "radar"))
-WINDOWS = [6, 24, 72]
+WINDOWS = [1, 6, 24, 72]
 
 def main(end=None):
     tz = ZoneInfo("Asia/Jerusalem")
